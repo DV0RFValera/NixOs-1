@@ -1,0 +1,68 @@
+{
+    "backlight": {
+        "format": "bri {percent}%",
+        "on-scroll-down": "brightnessctl set 5%-",
+        "on-scroll-up": "brightnessctl set 5%+"
+    },
+    "battery": {
+        "format": "bat {capacity}%",
+        "format-charging": "chg {capacity}%",
+        "format-plugged": "ac {capacity}%",
+        "states": {
+            "critical": 15,
+            "warning": 30
+        }
+    },
+    "clock": {
+        "format": "{:%H:%M}",
+        "format-alt": "{:%a %d %b  %H:%M}",
+        "tooltip-format": "<tt>{calendar}</tt>"
+    },
+    "height": 30,
+    "layer": "top",
+    "modules-center": [
+        "clock"
+    ],
+    "modules-left": [
+        "niri/workspaces",
+        "niri/window"
+    ],
+    "modules-right": [
+        "niri/language",
+        "network",
+        "pulseaudio",
+        "backlight",
+        "battery",
+        "tray"
+    ],
+    "network": {
+        "format-disconnected": "offline",
+        "format-ethernet": "eth",
+        "format-wifi": "{essid} {signalStrength}%",
+        "tooltip-format": "{ifname} {ipaddr}"
+    },
+    "niri/language": {
+        "format": "{}",
+        "format-en": "EN",
+        "format-ru": "RU"
+    },
+    "niri/window": {
+        "max-length": 40,
+        "separate-outputs": true
+    },
+    "niri/workspaces": {
+        "format": "{index}"
+    },
+    "position": "top",
+    "pulseaudio": {
+        "format": "vol {volume}%",
+        "format-muted": "muted",
+        "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+        "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-",
+        "on-scroll-up": "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+"
+    },
+    "spacing": 4,
+    "tray": {
+        "spacing": 8
+    }
+}
