@@ -1,78 +1,94 @@
-{ config, lib, pkgs, ... }:
-	{
-	imports = [
-		./hardware-configuration.nix
-	];
-	boot.loader.systemd-boot.enable = true;
-	boot.loader.efi.canTouchEfiVariables = true;
+{ config, pkgs, ... }:
 
-	networking.hostName = "nixos-optimal";
+{
+  imports = [ ./hardware-configuration.nix ];
 
-	networking.networkmanager.enable = true;
+  boot.loader.systemd-boot.enable = true;
+  boot.loader.efi.canTouchEfiVariables = true;
 
-	time.timeZone = "Canada/St.Johns";
-	i18n.defaultLocale = "en_CA.UTF-8";
+  networking.hostName = "nixos-optimal";
+  networking.networkmanager.enable = true;
 
-	console = {
-		font = "Lat2-Terminus16";
-		keyMap = "en";
-};
-	hardware.graphics = {
-		enable = true;
-		enable32Bit = true; 
-};
-	environment.sessionVariables = {
-		NIXOS_OZONE_WL = "1";
-		#XDG_CURRENT_DESKTOP = "sway";
-};
-	
-	
-	programs.sway = {
-		enable = true;
-		wrapperFeatures.gtk = true;
-		extraPackages = with pkgs; [
-			swaylock
-			swayidle
-			swaybg		   #Wallpaper
-			waybar
-			rofi
-			grim		   #Screenshot
-			slurp		   #AreaScreenshot
-			wl-clipboard	   #Clipboard
-			alacritty          #Console
-	];
-};
+  time.timeZone = "America/St_Johns";
+  i18n.defaultLocale = "en_CA.UTF-8";
+  console.keyMap = "us";
 
-	xdg.portal = {
-		enable = true;
-		wlr.enable = true;
-		extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
-};
+  services.xserver.xkb = {
+  layout = "us,ru";
+    # Note that the trailing comma is required: https://github.com/NixOS/nixpkgs/issues/359830
+    variant = "workman,";
+    options = "grp:win_space_toggle";
+  };
 
-	services.xserver.enable = true;
-	services.displayManager.gdm.enable = true;
-	
+  users.users.optimal = {
+    isNormalUser = true;
+    description = "Daniel";
+    extraGroups = [ "wheel" "networkmanager" "video" "audio" ];
+    initialPassword = "nixos";
+  };
 
+  programs.niri.enable = true;
 
-	security.rtkit.enable = true;
-	services.pipewire = {
-		enable = true;
-		alsa.enable = true;
-		alsa.support32Bit = true;
-		pulse.enable = true;
-};
+  services.greetd = {
+    enable = true;
+    settings.default_session = {
+      command = "${pkgs.tuigreet}/bin/tuigreet --time --cmd niri-session";
+      user = "greeter";
+    };
+  };
 
-	users.users.optimal = {
-		isNormalUser = true;
-		extraGroups = [ "wheel" "networkmanager" "video" "audio" ];
-		packages = with pkgs; [
-			firefox
-			git
-			nano
-	];
-};
-	nixpkgs.config.allowUnfree = true;
+  security.rtkit.enable = true;
+  services.pipewire = {
+    enable = true;
+    alsa.enable = true;
+    alsa.support32Bit = true;
+    pulse.enable = true;
+  };
 
-	system.stateVersion = "24.05";
+  hardware.bluetooth.enable = true;
+  hardware.bluetooth.powerOnBoot = true;
 
+  hardware.graphics = {
+    enable = true;
+    enable32Bit = true;
+    extraPackages = [ pkgs.intel-media-driver ];
+  };
+
+  services.xserver.videoDrivers = [ "modesetting" "nvidia" ];
+  hardware.nvidia = {
+    modesetting.enable = true;
+    powerManagement.enable = false;
+    open = false;
+    package = config.boot.kernelPackages.nvidiaPackages.legacy_580;
+    prime = {
+      offload.enable = true;
+      intelBusId = "PCI:0:2:0";
+      nvidiaBusId = "PCI:1:0:0";
+    };
+  };
+
+  environment.systemPackages = with pkgs; [
+    kitty
+    xwayland-satellite
+    fuzzel
+    firefox
+    git
+    nano
+    brightnessctl
+    wl-clipboard
+    grim
+    slurp
+    steam
+    geany	
+  ];
+
+  environment.shellAliases = {
+    sns = "sudo nixos-rebuild switch --flake /etc/nixos#nixos-optimal";
+    "nix.cfg" = "sudo nano /etc/nixos/configuration.nix";
+  };
+
+  nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  nixpkgs.config.allowUnfree = true;
+
+  system.stateVersion = "25.11";
 }
