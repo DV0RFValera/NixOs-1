@@ -73,7 +73,6 @@
     kitty
     xwayland-satellite
     fuzzel
-    waybar
     firefox
     git
     rsync
@@ -83,6 +82,8 @@
     grim
     slurp
     geany
+    waybar
+    fastfetch
   ];
 
   environment.shellAliases = {
