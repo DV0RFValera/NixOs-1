@@ -16,7 +16,7 @@ cp /etc/nixos/configuration.nix /etc/nixos/flake.nix \
 [ -f /etc/nixos/flake.lock ] && cp /etc/nixos/flake.lock . || true
 
 # Dotfiles whitelist: add a name here when you start using a new program.
-for app in niri kitty fuzzel waybar geany mako swaylock; do
+for app in niri kitty fuzzel waybar geany mako swaylock gtk-3.0 gtk-4.0; do
   if [ -d "$HOME/.config/$app" ]; then
     mkdir -p "dotfiles/$app"
     rsync -a --delete "$HOME/.config/$app/" "dotfiles/$app/"
