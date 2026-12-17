@@ -28,6 +28,7 @@
   };
 
   programs.niri.enable = true;
+  programs.steam.enable = true;
 
   services.greetd = {
     enable = true;
@@ -62,6 +63,7 @@
     package = config.boot.kernelPackages.nvidiaPackages.legacy_580;
     prime = {
       offload.enable = true;
+      offload.enableOffloadCmd = true;
       intelBusId = "PCI:0:2:0";
       nvidiaBusId = "PCI:1:0:0";
     };
@@ -78,8 +80,7 @@
     wl-clipboard
     grim
     slurp
-    steam
-    geany	
+    geany
   ];
 
   environment.shellAliases = {
