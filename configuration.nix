@@ -75,6 +75,7 @@
     fuzzel
     firefox
     git
+    rsync
     nano
     brightnessctl
     wl-clipboard
@@ -86,6 +87,23 @@
   environment.shellAliases = {
     sns = "sudo nixos-rebuild switch --flake /etc/nixos#nixos-optimal";
     "nix.cfg" = "sudo nano /etc/nixos/configuration.nix";
+  };
+
+  systemd.user.services.push-configs = {
+    description = "Sync configs to GitHub";
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = "%h/NixOs-1/scripts/push-configs.sh";
+    };
+  };
+  systemd.user.timers.push-configs = {
+    description = "Sync configs to GitHub every hour";
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnBootSec = "10min";
+      OnUnitActiveSec = "1h";
+      Persistent = true;
+    };
   };
 
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
