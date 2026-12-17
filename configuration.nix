@@ -73,6 +73,7 @@
     kitty
     xwayland-satellite
     fuzzel
+    waybar
     firefox
     git
     rsync
