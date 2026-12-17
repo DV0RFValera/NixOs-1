@@ -82,6 +82,7 @@
     grim
     slurp
     geany
+    waybar
   ];
 
   environment.shellAliases = {
