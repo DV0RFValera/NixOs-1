@@ -1,0 +1,2 @@
+Copy files from /nix/store/j3cfpi1v83rpacb0cjbl1qlx5ln9k3i2-geany-2.1/share/geany/filedefs to this directory to overwrite them. To use the defaults, just delete the file in this directory.
+For more information read the documentation (in /nix/store/kv8zfi3rhh4rfg9hmfx4ks0sly4zpdd4-geany-2.1-doc/share/doc/geany/html/index.html or visit https://www.geany.org/).
