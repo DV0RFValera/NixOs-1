@@ -21,7 +21,7 @@
   "custom/menu": {
     "format": "󰍜",
     "tooltip": "Apps",
-    "on-click": "fuzzel"
+    "on-click": "/home/optimal/NixOs-1/scripts/fuzzel-menu.sh"
   },
   "niri/language": {
     "format": "{}",
