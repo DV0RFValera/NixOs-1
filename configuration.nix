@@ -76,6 +76,7 @@
     firefox
     git
     rsync
+    python3
     nano
     brightnessctl
     wl-clipboard
