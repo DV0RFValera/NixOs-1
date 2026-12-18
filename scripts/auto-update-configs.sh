@@ -90,6 +90,16 @@ for app in "${!DIRTY_APP[@]}"; do
   rsync -a --delete "$SNAP/app-$app/" "$HOME/.config/$app/"
 done
 
+# systemd user services may not inherit WAYLAND_DISPLAY from the session;
+# without it a restarted waybar/swaybg dies instantly and silently.
+if [ -z "${WAYLAND_DISPLAY:-}" ]; then
+  for sock in "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"/wayland-*; do
+    case "$sock" in *.lock) continue;; esac
+    [ -S "$sock" ] && { WAYLAND_DISPLAY="$(basename "$sock")"; break; }
+  done
+  export WAYLAND_DISPLAY
+fi
+
 # Restart what does not reload itself (niri and fuzzel pick changes up alone)
 changed() { printf '%s\n' "${CHANGED[@]}" | grep -q "^$1"; }
 if changed "dotfiles/waybar/" && pgrep -x waybar >/dev/null; then
