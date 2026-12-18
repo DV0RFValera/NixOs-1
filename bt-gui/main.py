@@ -1531,7 +1531,7 @@ def main(argv=None):
                         choices=["top-right", "top-left",
                                  "bottom-right", "bottom-left"],
                         help="угол экрана для overlay")
-    parser.add_argument("--margin-top", type=int, default=8,
+    parser.add_argument("--margin-top", type=int, default=0,
                         help="отступ overlay от верхнего/нижнего края, под высоту бара")
     parser.add_argument("--waybar-status", action="store_true",
                         help="напечатать JSON для custom-модуля Waybar и выйти")
