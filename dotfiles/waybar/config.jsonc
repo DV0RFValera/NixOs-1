@@ -4,10 +4,10 @@
   "width": 46,
   "spacing": 6,
   "modules-left": [
-    "custom/menu"
+    "custom/menu",
+    "custom/workspaces"
   ],
   "modules-center": [
-    "custom/workspaces",
     "clock"
   ],
   "modules-right": [

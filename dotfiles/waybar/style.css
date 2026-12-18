@@ -60,6 +60,6 @@ window#waybar {
 #battery.charging, #battery.plugged { color: #8cc48c; }
 
 #custom-workspaces {
-    padding: 6px 0;
+    padding: 6px 0 6px 10px;
     font-size: 13px;
 }
