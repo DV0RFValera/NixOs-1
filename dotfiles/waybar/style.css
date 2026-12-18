@@ -14,7 +14,7 @@ window#waybar {
 
 #custom-menu {
     font-size: 20px;
-    padding: 10px 0 10px 6px;
+    padding: 10px 0 10px 16px;
     color: #ff2a2a;
 }
 
@@ -23,7 +23,7 @@ window#waybar {
 }
 
 #workspaces button {
-    padding: 6px 0 6px 6px;
+    padding: 6px 0 6px 16px;
     color: #6a5a5a;
     background: transparent;
 }
