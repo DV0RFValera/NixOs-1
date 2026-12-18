@@ -29,6 +29,13 @@ cp /etc/nixos/configuration.nix /etc/nixos/flake.nix \
    /etc/nixos/hardware-configuration.nix . 2>/dev/null || true
 [ -f /etc/nixos/flake.lock ] && cp /etc/nixos/flake.lock . || true
 
+# bt-gui lives in /etc/nixos for the flake; copy it back so local edits
+# there are pushed instead of being overwritten by the next auto-update.
+if [ -f /etc/nixos/bt-gui/main.py ]; then
+  mkdir -p bt-gui
+  cp /etc/nixos/bt-gui/main.py /etc/nixos/bt-gui/default.nix bt-gui/ 2>/dev/null || true
+fi
+
 # Dotfiles whitelist: add a name here when you start using a new program.
 for app in niri kitty fuzzel waybar geany mako swaylock gtk-3.0 gtk-4.0; do
   if [ -d "$HOME/.config/$app" ]; then

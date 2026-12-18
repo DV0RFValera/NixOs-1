@@ -72,11 +72,6 @@ done
 SNAP="$(mktemp -d)"
 trap 'rm -rf "$SNAP"' EXIT
 for app in "${!DIRTY_APP[@]}"; do cp -a "$HOME/.config/$app" "$SNAP/app-$app"; done
-if changed "bt-gui/" && [ -w /etc/nixos ]; then
-  SYS_CHANGED=1
-  mkdir -p /etc/nixos/bt-gui
-  cp bt-gui/main.py bt-gui/default.nix /etc/nixos/bt-gui/ 2>/dev/null || true
-fi
 for f in "${!DIRTY_SYS[@]}"; do cp -a "/etc/nixos/$f" "$SNAP/sys-$f"; done
 
 if ! git pull -q --ff-only origin main 2>/dev/null; then
