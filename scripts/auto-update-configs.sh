@@ -102,13 +102,47 @@ fi
 
 # Restart what does not reload itself (niri and fuzzel pick changes up alone)
 changed() { printf '%s\n' "${CHANGED[@]}" | grep -q "^$1"; }
-if changed "dotfiles/waybar/" && pgrep -f "(^|/)\.?waybar(-wrapped)?( |$)" >/dev/null; then
-  pkill -f "(^|/)\.?waybar(-wrapped)?( |$)"; sleep 0.3; nohup waybar >/dev/null 2>&1 &
+
+# This script runs as a Type=oneshot user service. A plain `nohup ... &`
+# child stays in the service's cgroup, and systemd's default
+# KillMode=control-group can kill it when the service finishes — the old
+# bar dies, the new one dies with the script. Launch through systemd-run
+# so the replacement lives in its own scope, outside this service.
+launch_detached() {
+  local runner=""
+  [ -x /run/current-system/sw/bin/systemd-run ] && runner=/run/current-system/sw/bin/systemd-run
+  [ -z "$runner" ] && command -v systemd-run >/dev/null && runner=systemd-run
+  if [ -n "$runner" ]; then
+    # --no-block: otherwise systemd-run waits for waybar/swaybg to exit
+    # and this script (and its lock) would hang until the bar dies.
+    "$runner" --user --collect --no-block -q \
+      --setenv=WAYLAND_DISPLAY="${WAYLAND_DISPLAY:-}" \
+      --setenv=XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}" \
+      -- "$@" >/dev/null 2>&1 && return 0
+  fi
+  nohup "$@" >/dev/null 2>&1 &
+}
+
+# Kill the old process and wait until it is really gone, so the new one
+# does not race it for the layer-shell surface.
+restart_app() {
+  local pattern="$1"; shift
+  pgrep -f "$pattern" >/dev/null || return 0
+  pkill -f "$pattern" || true
+  for _ in 1 2 3 4 5 6 7 8 9 10; do
+    pgrep -f "$pattern" >/dev/null || break
+    sleep 0.2
+  done
+  launch_detached "$@"
+}
+
+if changed "dotfiles/waybar/"; then
+  restart_app "(^|/)\.?waybar(-wrapped)?( |$)" waybar
 fi
 if changed "dotfiles/mako/"; then makoctl reload 2>/dev/null || true; fi
-if changed "wallpapers/" && pgrep -f "(^|/)\.?swaybg(-wrapped)?( |$)" >/dev/null; then
-  pkill -f "(^|/)\.?swaybg(-wrapped)?( |$)"; sleep 0.3
-  nohup swaybg -i "$REPO/wallpapers/wallpaper.jpg" -m fill >/dev/null 2>&1 &
+if changed "wallpapers/"; then
+  restart_app "(^|/)\.?swaybg(-wrapped)?( |$)" \
+    swaybg -i "$REPO/wallpapers/wallpaper.jpg" -m fill
 fi
 
 # System config: copy if writable; rebuild only if explicitly opted in
