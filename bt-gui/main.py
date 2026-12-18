@@ -10,6 +10,7 @@ import datetime
 import glob
 import json
 import os
+import select
 import signal
 import re
 import shutil
@@ -30,7 +31,7 @@ if "--overlay" in sys.argv:
 gi.require_version("Gtk", "4.0")
 from gi.repository import Gdk, Gio, Gtk, GLib  # noqa: E402
 
-VERSION = "0.4.0"
+VERSION = "0.4.1"
 
 ICONS = {
     "audio-headphones": "🎧",
@@ -47,7 +48,8 @@ MAC_RE = re.compile(r"^Device ([0-9A-Fa-f:]{17}) (.+)$")
 
 def run(cmd, timeout=20):
     try:
-        p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+        p = subprocess.run(cmd, capture_output=True, text=True,
+                           stdin=subprocess.DEVNULL, timeout=timeout)
         return p.stdout + p.stderr
     except (subprocess.TimeoutExpired, OSError) as e:
         return f"Ошибка: {e}"
@@ -101,8 +103,89 @@ def bt_devices():
     devices.sort(key=lambda d: (not d["connected"], not d["paired"],
                                 -(d["rssi"] if d["rssi"] is not None else -999),
                                 d["name"].lower()))
-    return devices
+    # Многоканальные мышки вещают с отдельного адреса на каждый канал:
+    # в списке это три одинаковые строки, сопрягается только активный канал.
+    # Сопряжённые/подключённые не трогаем, из новых дублей оставляем
+    # самый сильный сигнал (список уже отсортирован по нему).
+    deduped, seen_names = [], set()
+    for d in devices:
+        if not d["connected"] and not d["paired"]:
+            if d["name"] in seen_names:
+                continue
+            seen_names.add(d["name"])
+        deduped.append(d)
+    return deduped
 
+
+def bt_session(steps, timeout=45):
+    """Интерактивный bluetoothctl: [(команда, [маркеры конца шага]), ...].
+
+    Нужен для сопряжения: обычный `bluetoothctl pair` без агента
+    подтверждения падает с AuthenticationFailed на мышках и клавиатурах,
+    которым нужен Just Works. Возвращает весь вывод сессии.
+    """
+    try:
+        proc = subprocess.Popen(
+            ["bluetoothctl"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT, text=True, bufsize=0)
+    except OSError as e:
+        return f"Ошибка: {e}"
+    out = ""
+    deadline = time.monotonic() + timeout
+    try:
+        for cmd, markers in steps:
+            proc.stdin.write(cmd + "\n")
+            proc.stdin.flush()
+            step_deadline = min(deadline, time.monotonic() + 30)
+            while markers and time.monotonic() < step_deadline:
+                ready, _, _ = select.select([proc.stdout], [], [], 0.5)
+                if not ready:
+                    continue
+                chunk = os.read(proc.stdout.fileno(), 4096).decode(
+                    "utf-8", "replace")
+                if not chunk:
+                    break
+                out += chunk
+                if any(m in out for m in markers):
+                    break
+            if time.monotonic() >= deadline:
+                break
+        proc.stdin.write("quit\n")
+        proc.stdin.flush()
+        proc.wait(timeout=5)
+    except (OSError, subprocess.TimeoutExpired):
+        proc.kill()
+    return out
+
+
+def bt_pair_and_connect(mac, name):
+    """Сопрячь и подключить, честно проверив результат по info."""
+    out = bt_session([
+        ("agent NoInputNoOutput", ["Agent registered", "Failed"]),
+        ("default-agent", ["Default agent request successful", "Failed"]),
+        (f"pair {mac}", ["Pairing successful", "Failed to pair",
+                          "AlreadyExists"]),
+        (f"trust {mac}", ["trust succeeded", "Failed"]),
+        (f"connect {mac}", ["Connection successful", "Failed to connect"]),
+    ])
+    info = run(["bluetoothctl", "info", mac], timeout=5)
+    if "Connected: yes" in info:
+        return f"Подключено: {name}"
+    if "Paired: yes" in info:
+        return (f"Сопряжено, но {name} не подключилась. "
+                "Проверь, что она включена и на том же канале.")
+    fail = re.search(r"Failed to (?:pair|connect): (\S+)", out)
+    reason = fail.group(1) if fail else "устройство не ответило"
+    return (f"Не сопряглось ({reason}). Включи на {name} режим сопряжения "
+            "ещё раз и сразу жми «Сопрячь».")
+
+
+def bt_connect(mac, name):
+    run(["bluetoothctl", "connect", mac], timeout=25)
+    info = run(["bluetoothctl", "info", mac], timeout=5)
+    if "Connected: yes" in info:
+        return f"Подключено: {name}"
+    return f"{name} не подключилась. Проверь, что она включена и рядом."
 
 def brightness_percent():
     if not shutil.which("brightnessctl"):
@@ -977,25 +1060,22 @@ class Window(Gtk.ApplicationWindow):
         self.bg(lambda: run(["bluetoothctl", "--timeout", "8", "scan", "on"], timeout=15), done)
 
     def on_device(self, dev):
-        mac = dev["mac"]
+        mac, name = dev["mac"], dev["name"]
+        self._bt_notice = None
         if dev["connected"]:
-            self.status.set_text(f"Отключаю {dev['name']}…")
+            self.status.set_text(f"Отключаю {name}…")
             self.bg(lambda: run(["bluetoothctl", "disconnect", mac], timeout=15),
                     refresh="all")
         elif dev["paired"]:
-            self.status.set_text(f"Подключаю {dev['name']}…")
-            self.bg(lambda: run(["bluetoothctl", "connect", mac], timeout=25),
+            self.status.set_text(f"Подключаю {name}…")
+            self.bg(lambda: bt_connect(mac, name),
+                    done=lambda msg: setattr(self, "_bt_notice", msg),
                     refresh="all")
         else:
-            self.status.set_text(f"Сопрягаю {dev['name']}…")
-
-            def work():
-                out = run(["bluetoothctl", "pair", mac], timeout=40)
-                run(["bluetoothctl", "trust", mac], timeout=10)
-                out += run(["bluetoothctl", "connect", mac], timeout=25)
-                return out
-
-            self.bg(work, refresh="all")
+            self.status.set_text(f"Сопрягаю {name}…")
+            self.bg(lambda: bt_pair_and_connect(mac, name),
+                    done=lambda msg: setattr(self, "_bt_notice", msg),
+                    refresh="all")
 
     def on_brightness(self, scale):
         value = int(scale.get_value())
@@ -1350,7 +1430,7 @@ class Window(Gtk.ApplicationWindow):
         if not powered:
             self.status.set_text("Bluetooth выключен")
         elif not self.busy:
-            self.status.set_text("Включён")
+            self.status.set_text(getattr(self, "_bt_notice", None) or "Включён")
 
         while True:
             row = self.listbox.get_row_at_index(0)

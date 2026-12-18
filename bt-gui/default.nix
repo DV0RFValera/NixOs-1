@@ -24,7 +24,7 @@ let
 in
 stdenv.mkDerivation {
   pname = "bt-gui";
-  version = "0.4.0";
+  version = "0.4.1";
   src = ./.;
 
   nativeBuildInputs = [ wrapGAppsHook4 gobject-introspection ];
