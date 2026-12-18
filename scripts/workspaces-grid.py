@@ -12,7 +12,7 @@ except Exception:
 dots = []
 for w in ws[:4]:
     if w.get("is_focused") or w.get("is_active"):
-        dots.append('<span foreground="#ff2a2a">●</span>')
+        dots.append('<span foreground="#b01212">●</span>')
     elif w.get("active_window_id"):
         dots.append('<span foreground="#b8b8c0">●</span>')
     else:

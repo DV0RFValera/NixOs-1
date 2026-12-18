@@ -9,14 +9,14 @@
 window#waybar {
     background: rgba(14, 14, 18, 0.94);
     color: #d8d8dc;
-    border-right: 4px solid #ff2a2a;
+    border-right: 4px solid #b01212;
     border-radius: 0 14px 14px 0;
 }
 
 #custom-menu {
     font-size: 20px;
     padding: 10px 0 10px 16px;
-    color: #ff2a2a;
+    color: #b01212;
 }
 
 #custom-menu:hover {
@@ -30,7 +30,7 @@ window#waybar {
 }
 
 #workspaces button.active {
-    color: #ff2a2a;
+    color: #b01212;
 }
 
 #workspaces button:hover {
@@ -57,7 +57,7 @@ window#waybar {
 #network.disconnected { color: #e06c6c; }
 #pulseaudio.muted { color: #6a6a72; }
 #battery.warning { color: #e0b46c; }
-#battery.critical { color: #ff2a2a; }
+#battery.critical { color: #b01212; }
 #battery.charging, #battery.plugged { color: #8cc48c; }
 
 #custom-workspaces {
