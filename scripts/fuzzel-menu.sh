@@ -21,4 +21,4 @@ restore() { set_outer_margin "0,0,0,0"; }
 trap restore EXIT INT TERM
 
 set_outer_margin "340,0,0,0"
-fuzzel
+fuzzel 9>&-
