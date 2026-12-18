@@ -7,7 +7,7 @@
 }
 
 window#waybar {
-    background: rgba(14, 14, 18, 0.94);
+    background: #0e0e12;
     color: #d8d8dc;
     border-right: 4px solid #b01212;
     border-radius: 0 14px 14px 0;
