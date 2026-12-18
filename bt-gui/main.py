@@ -584,13 +584,20 @@ window {
 }
 label.dim-label { color: #8a8a92; }
 button {
-  background-color: #1a1a20;
-  color: #d8d8dc;
-  border: 1px solid #3a2020;
+  background-color: #16161d;
+  background-image: none;
+  color: #f2f2f5;
+  border: 2px solid #b01212;
   border-radius: 8px;
   padding: 6px 10px;
+  box-shadow: none;
 }
-button:hover { background-color: #26202a; border-color: #b01212; }
+button label { color: #f2f2f5; }
+button:hover { background-color: #2a1218; border-color: #ff2a2a; }
+button:active, button:checked { background-color: #b01212; color: #ffffff; }
+button:active label, button:checked label { color: #ffffff; }
+button:disabled { background-color: #101014; border-color: #3a2020; }
+button:disabled label { color: #6a6a72; }
 button.suggested-action { background-color: #b01212; color: #ffffff; }
 button.destructive-action { background-color: #4a0d0d; color: #ff8a8a; }
 switch { background-color: #2a2a32; border-radius: 999px; }
@@ -603,7 +610,9 @@ list.boxed-list { background-color: #121218; border: 1px solid #3a2020; border-r
 list.boxed-list row { padding: 4px; background-color: transparent; }
 progressbar trough { background-color: #2a2a32; border-radius: 999px; min-height: 8px; }
 progressbar progress { background-color: #b01212; border-radius: 999px; }
+stackswitcher button { border: 2px solid #b01212; }
 stackswitcher button:checked { background-color: #b01212; color: #ffffff; }
+stackswitcher button:checked label { color: #ffffff; }
 entry {
   background-color: #121218; color: #d8d8dc;
   border: 1px solid #3a2020; border-radius: 8px;

@@ -93,8 +93,8 @@
   "custom/settings": {
     "format": "󰒓",
     "tooltip": "Быстрые настройки",
-    "on-click": "bt-gui --toggle --overlay --tab quick",
-    "on-click-right": "bt-gui --toggle --overlay --tab wifi",
-    "on-click-middle": "bt-gui --toggle --overlay --tab bluetooth"
+    "on-click": "/run/current-system/sw/bin/bt-gui --toggle --overlay --tab quick",
+    "on-click-right": "/run/current-system/sw/bin/bt-gui --toggle --overlay --tab wifi",
+    "on-click-middle": "/run/current-system/sw/bin/bt-gui --toggle --overlay --tab bluetooth"
   }
 }
