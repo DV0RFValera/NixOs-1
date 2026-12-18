@@ -595,3 +595,10 @@ window-rule {
     exclude app-id="kitty"
     default-column-width { proportion 1.0; }
 }
+
+// No overview from the top-left hot corner
+gestures {
+    hot-corners {
+        off
+    }
+}
