@@ -64,3 +64,9 @@ window#waybar {
     padding: 6px 0 6px 10px;
     font-size: 13px;
 }
+
+#custom-settings {
+    padding: 8px 0;
+    color: #b01212;
+    font-size: 16px;
+}

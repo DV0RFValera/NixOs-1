@@ -89,6 +89,7 @@
     swaylock
     libnotify
     fastfetch
+    (callPackage /home/optimal/NixOs-1/bt-gui { })
   ];
 
   environment.shellAliases = {

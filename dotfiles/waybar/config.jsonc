@@ -16,7 +16,8 @@
     "pulseaudio",
     "backlight",
     "battery",
-    "tray"
+    "tray",
+    "custom/settings"
   ],
   "custom/menu": {
     "format": "󰍜",
@@ -88,5 +89,12 @@
     "return-type": "json",
     "interval": 1,
     "format": "{}"
+  },
+  "custom/settings": {
+    "format": "󰒓",
+    "tooltip": "Быстрые настройки",
+    "on-click": "bt-gui --toggle --overlay --tab quick",
+    "on-click-right": "bt-gui --toggle --overlay --tab wifi",
+    "on-click-middle": "bt-gui --toggle --overlay --tab bluetooth"
   }
 }
