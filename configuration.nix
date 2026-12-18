@@ -100,7 +100,7 @@
   systemd.user.services.push-configs = {
     # systemd user services get an almost empty PATH on NixOS:
     # without this the scripts die on "env: bash: No such file or directory"
-    path = with pkgs; [ bash git rsync openssh libnotify procps gnugrep gnused coreutils util-linux mako waybar swaybg ];
+    path = with pkgs; [ bash git rsync openssh libnotify procps gnugrep gnused coreutils util-linux mako waybar swaybg fuzzel "/run/current-system/sw/bin" ];
     description = "Sync configs to GitHub";
     serviceConfig = {
       Type = "oneshot";
@@ -110,7 +110,7 @@
   systemd.user.services.auto-update-configs = {
     # systemd user services get an almost empty PATH on NixOS:
     # without this the scripts die on "env: bash: No such file or directory"
-    path = with pkgs; [ bash git rsync openssh libnotify procps gnugrep gnused coreutils util-linux mako waybar swaybg ];
+    path = with pkgs; [ bash git rsync openssh libnotify procps gnugrep gnused coreutils util-linux mako waybar swaybg fuzzel "/run/current-system/sw/bin" ];
     description = "Pull and apply config updates from GitHub";
     serviceConfig = {
       Type = "oneshot";
