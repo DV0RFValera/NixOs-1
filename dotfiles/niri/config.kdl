@@ -146,7 +146,7 @@ layout {
 
     // You can change how the focus ring looks.
     focus-ring {
-
+        off
         width 4
         active-color "#ff2a2a"
         inactive-color "#4a3a3a"
