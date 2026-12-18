@@ -26,7 +26,7 @@ notify_once() {
 }
 
 # While fuzzel is open, mako config is temporarily mutated by the wrapper.
-pgrep -x fuzzel >/dev/null && exit 0
+pgrep -f "(^|/)\.?fuzzel(-wrapped)?( |$)" >/dev/null && exit 0
 
 git fetch -q origin main 2>/dev/null || exit 0   # offline: try again next minute
 UPSTREAM="$(git rev-parse origin/main)"
@@ -102,12 +102,12 @@ fi
 
 # Restart what does not reload itself (niri and fuzzel pick changes up alone)
 changed() { printf '%s\n' "${CHANGED[@]}" | grep -q "^$1"; }
-if changed "dotfiles/waybar/" && pgrep -x waybar >/dev/null; then
-  pkill -x waybar; sleep 0.3; nohup waybar >/dev/null 2>&1 &
+if changed "dotfiles/waybar/" && pgrep -f "(^|/)\.?waybar(-wrapped)?( |$)" >/dev/null; then
+  pkill -f "(^|/)\.?waybar(-wrapped)?( |$)"; sleep 0.3; nohup waybar >/dev/null 2>&1 &
 fi
 if changed "dotfiles/mako/"; then makoctl reload 2>/dev/null || true; fi
-if changed "wallpapers/" && pgrep -x swaybg >/dev/null; then
-  pkill -x swaybg; sleep 0.3
+if changed "wallpapers/" && pgrep -f "(^|/)\.?swaybg(-wrapped)?( |$)" >/dev/null; then
+  pkill -f "(^|/)\.?swaybg(-wrapped)?( |$)"; sleep 0.3
   nohup swaybg -i "$REPO/wallpapers/wallpaper.jpg" -m fill >/dev/null 2>&1 &
 fi
 
