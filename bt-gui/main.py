@@ -879,7 +879,7 @@ class Window(Gtk.ApplicationWindow):
         self.layout_label = Gtk.Label(label="⌨ Раскладка: ?", xalign=0)
         self.layout_label.set_hexpand(True)
         layout_row.append(self.layout_label)
-        layout_btn = Gtk.Button(label="Сменить (Alt+Shift)")
+        layout_btn = Gtk.Button(label="Сменить (Super+Space)")
         layout_btn.connect("clicked", lambda _b: self.on_layout())
         layout_row.append(layout_btn)
         page.append(layout_row)
