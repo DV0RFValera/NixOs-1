@@ -618,6 +618,9 @@ entry {
   border: 1px solid #3a2020; border-radius: 8px;
 }
 separator { background-color: #3a2020; min-height: 1px; }
+scrollbar { background-color: transparent; }
+scrollbar slider { background-color: #b01212; border-radius: 999px; min-width: 6px; }
+scrollbar slider:hover { background-color: #ff2a2a; }
 """
 
 
@@ -636,7 +639,15 @@ class Window(Gtk.ApplicationWindow):
                  anchor="bottom-left", margin_top=8):
         super().__init__(application=app, title="Fast Settings")
         apply_theme()
-        self.set_default_size(440, 600)
+        # четверть экрана в ширину, половина в высоту
+        width, height = 420, 360
+        try:
+            monitor = Gdk.Display.get_default().get_monitors()[0]
+            geo = monitor.get_geometry()
+            width, height = geo.width // 4, geo.height // 2
+        except Exception:
+            pass
+        self.set_default_size(width, height)
         if overlay:
             setup_layer_shell(self, anchor, margin_top)
         self.busy = False
@@ -913,7 +924,10 @@ class Window(Gtk.ApplicationWindow):
             btn.connect("clicked", lambda _b, a=action: self.on_power_action(a))
             power_row.append(btn)
         page.append(power_row)
-        return page
+        scroll = Gtk.ScrolledWindow(vexpand=True)
+        scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        scroll.set_child(page)
+        return scroll
 
     # ---------- фоновая работа ----------
     def bg(self, work, done=None, refresh="bt"):
