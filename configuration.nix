@@ -79,6 +79,7 @@
     python3
     nano
     brightnessctl
+    bluez
     wl-clipboard
     grim
     slurp
