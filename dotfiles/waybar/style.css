@@ -9,7 +9,8 @@
 window#waybar {
     background: rgba(14, 14, 18, 0.94);
     color: #d8d8dc;
-    border-right: 1px solid #3a2020;
+    border-right: 4px solid #ff2a2a;
+    border-radius: 0 14px 14px 0;
 }
 
 #custom-menu {
