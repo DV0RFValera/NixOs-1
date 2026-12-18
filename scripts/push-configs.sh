@@ -7,8 +7,22 @@ set -euo pipefail
 REPO="$HOME/NixOs-1"
 cd "$REPO"
 
-# Pull first so we never commit on top of a stale tree.
-git pull --rebase --autostash -q || true
+# Same lock as auto-update-configs.sh: never run at the same time.
+if [ -z "${CONFIG_SYNC_LOCKED:-}" ]; then
+  exec 9>"${XDG_RUNTIME_DIR:-/tmp}/nixos-config-sync.lock"
+  flock -n 9 || exit 0
+fi
+
+# If GitHub has commits we have not applied yet, copying live configs over
+# them would silently revert the update. auto-update-configs.sh applies
+# remote changes; until it does, pushing waits.
+git fetch -q origin main 2>/dev/null || true
+if git rev-parse -q --verify origin/main >/dev/null; then
+  if ! git merge-base --is-ancestor origin/main HEAD; then
+    echo "remote update not applied yet, push skipped"
+    exit 0
+  fi
+fi
 
 # System config
 cp /etc/nixos/configuration.nix /etc/nixos/flake.nix \

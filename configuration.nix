@@ -103,6 +103,22 @@
       ExecStart = "%h/NixOs-1/scripts/push-configs.sh";
     };
   };
+  systemd.user.services.auto-update-configs = {
+    description = "Pull and apply config updates from GitHub";
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = "%h/NixOs-1/scripts/auto-update-configs.sh";
+    };
+  };
+  systemd.user.timers.auto-update-configs = {
+    description = "Check GitHub for config updates every minute";
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnBootSec = "1min";
+      OnUnitActiveSec = "1min";
+      Persistent = true;
+    };
+  };
   systemd.user.timers.push-configs = {
     description = "Sync configs to GitHub every hour";
     wantedBy = [ "timers.target" ];
