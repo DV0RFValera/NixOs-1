@@ -84,6 +84,7 @@
     slurp
     geany
     waybar
+    swaybg
     fastfetch
   ];
 
