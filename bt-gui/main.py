@@ -507,7 +507,7 @@ def remove_pidfile():
             pass
 
 
-def setup_layer_shell(window, anchor="bottom-left", margin_top=8):
+def setup_layer_shell(window, anchor="bottom-left", margin_top=0):
     """Панель поверх окон у края экрана. False = библиотека недоступна,
     тогда окно откроется обычным, а не overlay."""
     try:
@@ -528,7 +528,7 @@ def setup_layer_shell(window, anchor="bottom-left", margin_top=8):
     LayerShell.set_margin(window, LayerShell.Edge.TOP if vertical == "top"
                           else LayerShell.Edge.BOTTOM, margin_top)
     LayerShell.set_margin(window, LayerShell.Edge.LEFT if horizontal == "left"
-                          else LayerShell.Edge.RIGHT, 54 if horizontal == "left" else 8)
+                          else LayerShell.Edge.RIGHT, 46 if horizontal == "left" else 8)
     return True
 
 
@@ -636,7 +636,7 @@ def apply_theme():
 
 class Window(Gtk.ApplicationWindow):
     def __init__(self, app, start_tab="bluetooth", overlay=False,
-                 anchor="bottom-left", margin_top=8):
+                 anchor="bottom-left", margin_top=0):
         super().__init__(application=app, title="Fast Settings")
         apply_theme()
         # четверть экрана в ширину, половина в высоту
