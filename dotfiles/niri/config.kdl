@@ -577,11 +577,11 @@ binds {
 
 // Transparency: active windows clearer, inactive more transparent
 window-rule {
-    opacity 0.95
+    opacity 0.90
 }
 window-rule {
     match is-active=false
-    opacity 0.80
+    opacity 0.72
 }
 
 // Rounded red frame for every window
@@ -601,4 +601,10 @@ gestures {
     hot-corners {
         off
     }
+}
+
+// Fuzzel sits flush with the bar
+layer-rule {
+    match namespace="launcher"
+    opacity 0.96
 }
