@@ -148,7 +148,7 @@ layout {
     focus-ring {
         off
         width 4
-        active-color "#ff2a2a"
+        active-color "#b01212"
         inactive-color "#4a3a3a"
     }
 
@@ -157,7 +157,7 @@ layout {
 
         on
         width 4
-        active-color "#ff2a2a"
+        active-color "#b01212"
         inactive-color "#5a4a4a"
         urgent-color "#9b0000"
 	
@@ -166,7 +166,7 @@ layout {
 
     // You can enable drop shadows for windows.
     shadow {
-        
+        on
         // Softness controls the shadow blur radius.
         softness 30
 
@@ -177,7 +177,7 @@ layout {
         offset x=0 y=5
 
         // You can also change the shadow color and opacity.
-        color "#A52A2A"
+        color "#5a0d0d99"
     }
 
     
@@ -225,24 +225,24 @@ screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
 // https://niri-wm.github.io/niri/Configuration:-Animations
 animations {
     workspace-switch {
-        spring damping-ratio=1.0 stiffness=1000 epsilon=0.0001
+        spring damping-ratio=0.85 stiffness=700 epsilon=0.0001
     }
     window-open {
-        duration-ms 200
+        duration-ms 260
         curve "ease-out-expo"
     }
     window-close {
-        duration-ms 150
+        duration-ms 180
         curve "ease-out-quad"
     }
     horizontal-view-movement {
-        spring damping-ratio=1.0 stiffness=800 epsilon=0.0001
+        spring damping-ratio=0.9 stiffness=650 epsilon=0.0001
     }
     window-movement {
-        spring damping-ratio=1.0 stiffness=800 epsilon=0.0001
+        spring damping-ratio=0.9 stiffness=650 epsilon=0.0001
     }
     window-resize {
-        spring damping-ratio=1.0 stiffness=800 epsilon=0.0001
+        spring damping-ratio=0.9 stiffness=650 epsilon=0.0001
     }
     config-notification-open-close {
         spring damping-ratio=0.6 stiffness=1000 epsilon=0.001
