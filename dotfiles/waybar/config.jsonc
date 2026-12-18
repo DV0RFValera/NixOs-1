@@ -4,10 +4,10 @@
   "width": 46,
   "spacing": 6,
   "modules-left": [
-    "custom/menu",
-    "niri/workspaces"
+    "custom/menu"
   ],
   "modules-center": [
+    "custom/workspaces",
     "clock"
   ],
   "modules-right": [
@@ -22,13 +22,6 @@
     "format": "󰍜",
     "tooltip": "Apps",
     "on-click": "fuzzel"
-  },
-  "niri/workspaces": {
-    "format": "{icon}",
-    "format-icons": {
-      "active": "●",
-      "default": "○"
-    }
   },
   "niri/language": {
     "format": "{}",
@@ -89,5 +82,11 @@
   "tray": {
     "spacing": 8,
     "icon-size": 18
+  },
+  "custom/workspaces": {
+    "exec": "~/NixOs-1/scripts/workspaces-grid.py",
+    "return-type": "json",
+    "interval": 1,
+    "format": "{}"
   }
 }

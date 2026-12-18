@@ -58,3 +58,8 @@ window#waybar {
 #battery.warning { color: #e0b46c; }
 #battery.critical { color: #ff2a2a; }
 #battery.charging, #battery.plugged { color: #8cc48c; }
+
+#custom-workspaces {
+    padding: 6px 0;
+    font-size: 13px;
+}
