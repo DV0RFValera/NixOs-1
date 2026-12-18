@@ -1,0 +1,20 @@
+image=/home/optimal/NixOs-1/wallpapers/wallpaper.jpg
+scaling=fill
+font=JetBrainsMono Nerd Font
+font-size=20
+indicator-radius=90
+indicator-thickness=8
+ring-color=b01212
+key-hl-color=ff2a2a
+bs-hl-color=5a0d0d
+inside-color=0e0e12cc
+inside-ver-color=0e0e12cc
+inside-wrong-color=2a0d0dcc
+ring-ver-color=d8d8dc
+ring-wrong-color=ff2a2a
+text-color=d8d8dc
+text-ver-color=d8d8dc
+text-wrong-color=ff2a2a
+line-color=00000000
+separator-color=00000000
+show-failed-attempts

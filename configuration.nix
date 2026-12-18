@@ -85,6 +85,9 @@
     geany
     waybar
     swaybg
+    mako
+    swaylock
+    libnotify
     fastfetch
   ];
 
