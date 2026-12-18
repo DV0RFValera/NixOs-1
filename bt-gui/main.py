@@ -959,7 +959,11 @@ class Window(Gtk.ApplicationWindow):
 
     # ---------- Bluetooth: действия ----------
     def on_power(self, _switch, state):
-        self.bg(lambda: run(["bluetoothctl", "power", "on" if state else "off"], timeout=10))
+        def work():
+            if state:
+                run(["rfkill", "unblock", "bluetooth"], timeout=5)
+            return run(["bluetoothctl", "power", "on" if state else "off"], timeout=10)
+        self.bg(work)
         return False
 
     def on_scan(self, _btn):
