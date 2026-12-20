@@ -35,6 +35,10 @@ if [ -f /etc/nixos/bt-gui/main.py ]; then
   mkdir -p bt-gui
   cp /etc/nixos/bt-gui/main.py /etc/nixos/bt-gui/default.nix bt-gui/ 2>/dev/null || true
 fi
+if [ -f /etc/nixos/apk-installer-gui/main.py ]; then
+  mkdir -p apk-installer-gui
+  cp /etc/nixos/apk-installer-gui/main.py /etc/nixos/apk-installer-gui/default.nix apk-installer-gui/ 2>/dev/null || true
+fi
 
 # Dotfiles whitelist: add a name here when you start using a new program.
 for app in niri kitty fuzzel waybar geany mako swaylock gtk-3.0 gtk-4.0; do

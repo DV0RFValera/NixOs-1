@@ -91,6 +91,7 @@
     libnotify
     fastfetch
     (callPackage ./bt-gui { })
+    (callPackage ./apk-installer-gui { })
   ];
 
   environment.shellAliases = {

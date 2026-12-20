@@ -160,6 +160,11 @@ if changed "bt-gui/" && [ -w /etc/nixos ]; then
   mkdir -p /etc/nixos/bt-gui
   cp bt-gui/main.py bt-gui/default.nix /etc/nixos/bt-gui/ 2>/dev/null || true
 fi
+if changed "apk-installer-gui/" && [ -w /etc/nixos ]; then
+  SYS_CHANGED=1
+  mkdir -p /etc/nixos/apk-installer-gui
+  cp apk-installer-gui/main.py apk-installer-gui/default.nix /etc/nixos/apk-installer-gui/ 2>/dev/null || true
+fi
 for f in "${!DIRTY_SYS[@]}"; do
   [ -w "/etc/nixos/$f" ] && cp "$SNAP/sys-$f" "/etc/nixos/$f" 2>/dev/null || true
 done
