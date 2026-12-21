@@ -90,6 +90,9 @@
     swaylock
     libnotify
     fastfetch
+    lutris
+    zip
+    unzip
     (callPackage ./bt-gui { })
     (callPackage ./apk-installer-gui { })
   ];
