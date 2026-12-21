@@ -24,10 +24,23 @@ if git rev-parse -q --verify origin/main >/dev/null; then
   fi
 fi
 
-# System config
-cp /etc/nixos/configuration.nix /etc/nixos/flake.nix \
-   /etc/nixos/hardware-configuration.nix . 2>/dev/null || true
-[ -f /etc/nixos/flake.lock ] && cp /etc/nixos/flake.lock . || true
+# System config. A live file that exactly matches an older committed
+# version is behind the repo (manual git pull without cp to /etc/nixos),
+# not a local edit: copying it back would silently revert the update.
+is_stale() { # repo-path live-path
+  local h c
+  h="$(git hash-object "$2" 2>/dev/null)" || return 1
+  [ "$h" = "$(git rev-parse -q --verify "HEAD:$1" 2>/dev/null)" ] && return 1
+  for c in $(git rev-list -30 HEAD -- "$1" 2>/dev/null); do
+    [ "$h" = "$(git rev-parse -q --verify "$c:$1" 2>/dev/null)" ] && return 0
+  done
+  return 1
+}
+for f in configuration.nix flake.nix hardware-configuration.nix flake.lock; do
+  if [ -f "/etc/nixos/$f" ] && ! is_stale "$f" "/etc/nixos/$f"; then
+    cp "/etc/nixos/$f" . 2>/dev/null || true
+  fi
+done
 
 # bt-gui lives in /etc/nixos for the flake; copy it back so local edits
 # there are pushed instead of being overwritten by the next auto-update.

@@ -40,15 +40,35 @@ fi
 # What the incoming update touches
 mapfile -t CHANGED < <(git diff --name-only "HEAD..$UPSTREAM")
 
+# A live file that exactly matches an older committed version is not a
+# local edit, it is just behind the repo (manual git pull without the cp
+# to /etc/nixos). Treating it as an edit deadlocked auto-update forever:
+# every incoming change to that file was "overlapping" and skipped.
+is_stale() { # repo-path live-path
+  local h c
+  h="$(git hash-object "$2" 2>/dev/null)" || return 1
+  [ "$h" = "$(git rev-parse -q --verify "HEAD:$1" 2>/dev/null)" ] && return 1
+  for c in $(git rev-list -30 HEAD -- "$1" 2>/dev/null); do
+    [ "$h" = "$(git rev-parse -q --verify "$c:$1" 2>/dev/null)" ] && return 0
+  done
+  return 1
+}
+
 # Which live configs differ from the repo right now (local unpushed edits)
+# --checksum plus dropping ".f..t" lines: a manual cp changes mtime
+# only, and mtime alone must not count as a local edit or the next
+# update to that app is blocked.
 declare -A DIRTY_APP=() DIRTY_SYS=()
 for app in "${APPS[@]}"; do
   if [ -d "dotfiles/$app" ] && [ -d "$HOME/.config/$app" ]; then
-    [ -n "$(rsync -ani --delete "dotfiles/$app/" "$HOME/.config/$app/" 2>/dev/null)" ] && DIRTY_APP[$app]=1
+    [ -n "$(rsync -ani --checksum --delete "dotfiles/$app/" "$HOME/.config/$app/" 2>/dev/null | grep -v '^\.[fd]')" ] && DIRTY_APP[$app]=1
   fi
 done
 for f in "${SYSFILES[@]}"; do
-  [ -f "$f" ] && [ -f "/etc/nixos/$f" ] && ! cmp -s "$f" "/etc/nixos/$f" && DIRTY_SYS[$f]=1
+  if [ -f "$f" ] && [ -f "/etc/nixos/$f" ] && ! cmp -s "$f" "/etc/nixos/$f" \
+     && ! is_stale "$f" "/etc/nixos/$f"; then
+    DIRTY_SYS[$f]=1
+  fi
 done
 
 # Overlap between local edits and incoming changes -> manual merge needed
