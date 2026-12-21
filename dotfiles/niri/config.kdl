@@ -598,6 +598,13 @@ window-rule {
     default-column-width { proportion 1.0; }
 }
 
+// Steam toasts are floating windows, not mako notifications;
+// park them top-left next to the bar, where mako shows the rest
+window-rule {
+    match app-id="steam" title=r#"^notificationtoasts_\d+_desktop$"#
+    default-floating-position x=56 y=10 relative-to="top-left"
+}
+
 // No overview from the top-left hot corner
 gestures {
     hot-corners {
