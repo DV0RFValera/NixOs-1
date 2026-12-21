@@ -8,6 +8,8 @@
 
   networking.hostName = "nixos-optimal";
   networking.networkmanager.enable = true;
+  # Wi-Fi power saving causes ping spikes in games
+  networking.networkmanager.wifi.powersave = false;
 
   time.timeZone = "America/St_Johns";
   i18n.defaultLocale = "en_CA.UTF-8";
