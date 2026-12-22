@@ -96,6 +96,7 @@
     zip
     unzip
     telegram-desktop
+    android-tools
     (callPackage ./bt-gui { })
     (callPackage ./apk-installer-gui { })
   ];
