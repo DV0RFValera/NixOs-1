@@ -95,6 +95,7 @@
     lutris
     zip
     unzip
+    telegram-desktop
     (callPackage ./bt-gui { })
     (callPackage ./apk-installer-gui { })
   ];
