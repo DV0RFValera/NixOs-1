@@ -1,0 +1,33 @@
+/* animation pack 4: dark red OSD */
+@define-color bg_color #0e0e12;
+@define-color fg_color #d8d8dc;
+@define-color accent_color #b01212;
+
+@keyframes osd-in {
+  from { opacity: 0; margin-bottom: -24px; }
+  to   { opacity: 1; margin-bottom: 0; }
+}
+
+window {
+  background: alpha(@bg_color, 0.96);
+  color: @fg_color;
+  border: 4px solid @accent_color;
+  border-radius: 14px;
+  padding: 12px 18px;
+  animation: osd-in 260ms cubic-bezier(0.22, 1.0, 0.36, 1.0);
+}
+
+image, label { color: @fg_color; }
+
+progressbar { min-height: 8px; }
+progressbar trough {
+  background: #2a1414;
+  border-radius: 999px;
+  min-height: 8px;
+}
+progressbar progress {
+  background: @accent_color;
+  border-radius: 999px;
+  min-height: 8px;
+  transition: all 180ms ease;
+}

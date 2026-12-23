@@ -22,7 +22,7 @@
   "custom/menu": {
     "format": "󰍜",
     "tooltip": "Apps",
-    "on-click": "/home/optimal/NixOs-1/scripts/fuzzel-menu.sh"
+    "on-click": "walker"
   },
   "niri/language": {
     "format": "{}",

@@ -475,17 +475,18 @@ def laptop_battery():
 # ---------------- новые функции 0.4.0 ----------------
 
 def dnd_on():
-    """Не беспокоить: режим mako 'do-not-disturb'."""
-    out = run(["makoctl", "mode"], timeout=5)
+    """Не беспокоить: DND в swaync."""
+    out = run(["swaync-client", "-D"], timeout=5)
     if out.startswith("Ошибка"):
         return None
-    return "do-not-disturb" in out.split()
+    return out.strip().lower() == "true"
 
 
 def set_dnd(state):
-    if state:
-        return run(["makoctl", "mode", "-a", "do-not-disturb"], timeout=5)
-    return run(["makoctl", "mode", "-r", "do-not-disturb"], timeout=5)
+    # swaync-client умеет только toggle: переключаем лишь если надо
+    if dnd_on() == state:
+        return "Уже так"
+    return run(["swaync-client", "-d"], timeout=5)
 
 
 def _caffeine_pidfile():
@@ -657,7 +658,12 @@ def waybar_status():
 
 
 THEME_CSS = """
+@keyframes panel-in {
+  from { opacity: 0; margin-left: -30px; }
+  to   { opacity: 1; margin-left: 0; }
+}
 window {
+  animation: panel-in 300ms cubic-bezier(0.22, 1.0, 0.36, 1.0);
   background-color: rgba(14, 14, 18, 0.97);
   color: #d8d8dc;
   border: 4px solid #b01212;
@@ -676,6 +682,7 @@ button {
   box-shadow: none;
 }
 button label { color: #f2f2f5; }
+button { transition: all 160ms ease; }
 button:hover { background-color: #2a1218; border-color: #ff2a2a; }
 button:active, button:checked { background-color: #b01212; color: #ffffff; }
 button:active label, button:checked label { color: #ffffff; }
@@ -937,7 +944,7 @@ class Window(Gtk.ApplicationWindow):
         page.append(hint)
 
 
-        # Не беспокоить (mako)
+        # Не беспокоить (swaync)
         dnd_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
         dnd_label = Gtk.Label(label="🔕 Не беспокоить", xalign=0)
         dnd_label.set_hexpand(True)
@@ -1581,7 +1588,7 @@ def check():
     """bt-gui --check: что из внешних команд на месте. Удобно скинуть вывод сюда."""
     tools = ["bluetoothctl", "brightnessctl", "nmcli", "wpctl", "rfkill",
              "grim", "slurp", "loginctl", "systemctl", "wlsunset",
-             "makoctl", "niri", "swaylock", "systemd-inhibit"]
+             "swaync-client", "niri", "swaylock", "systemd-inhibit"]
     print(f"bt-gui {VERSION}")
     for tool in tools:
         print(f"{tool}: {shutil.which(tool) or 'НЕ НАЙДЕН'}")

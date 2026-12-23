@@ -14,6 +14,8 @@ input {
              options "grp:win_space_toggle"
      
       } 
+      repeat-delay 600
+	  repeat-rate 25
     }
 
     // Next sections include libinput settings.
@@ -196,8 +198,11 @@ layout {
 
 // This line starts waybar, a commonly used bar for Wayland compositors.
 spawn-at-startup "waybar"
-spawn-at-startup "mako"
-spawn-at-startup "swaybg" "-i" "/home/optimal/NixOs-1/wallpapers/wallpaper.jpg" "-m" "fill"
+spawn-at-startup "swaync"
+spawn-at-startup "elephant"
+spawn-at-startup "walker" "--gapplication-service"
+spawn-at-startup "swayosd-server"
+spawn-sh-at-startup "/home/optimal/NixOs-1/scripts/wallpaper.sh"
 
 // To run a shell command (with variables, pipes, etc.), use spawn-sh-at-startup:
 // spawn-sh-at-startup "qs -c ~/source/qs/MyAwesomeShell"
@@ -227,27 +232,124 @@ screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
 // https://niri-wm.github.io/niri/Configuration:-Animations
 animations {
     workspace-switch {
-        spring damping-ratio=0.85 stiffness=700 epsilon=0.0001
+        spring damping-ratio=0.80 stiffness=500 epsilon=0.0001
     }
     window-open {
-        duration-ms 260
-        curve "ease-out-expo"
+        duration-ms 450
+        curve "cubic-bezier" 0.22 1.0 0.36 1.0
+        custom-shader r"
+            vec4 open_color(vec3 coords_geo, vec3 size_geo) {
+                float gp = niri_clamped_progress;
+                float glitch = (1.0 - gp) * (1.0 - gp);
+                float band = step(0.92, fract(coords_geo.y * 24.0 + niri_random_seed));
+                vec3 shifted = coords_geo;
+                shifted.x += band * glitch * 0.03;
+                vec3 coords_tex = niri_geo_to_tex * shifted;
+                vec4 color = texture2D(niri_tex, coords_tex.st);
+                float split = glitch * 0.006;
+                color.r = texture2D(niri_tex, coords_tex.st + vec2(split, 0.0)).r;
+                color.b = texture2D(niri_tex, coords_tex.st - vec2(split, 0.0)).b;
+
+                float p = niri_clamped_progress;
+                float edge = p * 1.25;
+                float dist = edge - coords_geo.y;
+
+                // Reveal behind the scanline with a soft fade.
+                float alpha = clamp(dist / 0.20, 0.0, 1.0);
+                color *= alpha;
+
+                // The scanline itself: dark red, fading out at the end.
+                float line = smoothstep(0.025, 0.0, abs(coords_geo.y - edge));
+                line *= 1.0 - p;
+                if (0.0 <= coords_geo.x && coords_geo.x <= 1.0
+                        && 0.0 <= coords_geo.y && coords_geo.y <= 1.0) {
+                    color += vec4(0.69, 0.07, 0.07, 1.0) * line;
+                }
+
+                return color;
+            }
+        "
     }
     window-close {
-        duration-ms 180
+        duration-ms 320
         curve "ease-out-quad"
+        custom-shader r"
+            vec4 close_color(vec3 coords_geo, vec3 size_geo) {
+                float gp = niri_clamped_progress;
+                float band = step(0.92, fract(coords_geo.y * 24.0 + niri_random_seed));
+                vec3 shifted = coords_geo;
+                shifted.x -= band * gp * gp * 0.03;
+                vec3 coords_tex = niri_geo_to_tex * shifted;
+                vec4 color = texture2D(niri_tex, coords_tex.st);
+                float split = gp * gp * 0.006;
+                color.r = texture2D(niri_tex, coords_tex.st + vec2(split, 0.0)).r;
+                color.b = texture2D(niri_tex, coords_tex.st - vec2(split, 0.0)).b;
+
+                float p = niri_clamped_progress;
+                float edge = 1.0 - p * 1.25;
+                float dist = edge - coords_geo.y;
+
+                // Erase below the scanline as it sweeps upward.
+                float alpha = clamp(dist / 0.15 + 1.0, 0.0, 1.0);
+                color *= alpha;
+
+                float line = smoothstep(0.025, 0.0, abs(coords_geo.y - edge));
+                line *= 1.0 - p;
+                if (0.0 <= coords_geo.x && coords_geo.x <= 1.0
+                        && 0.0 <= coords_geo.y && coords_geo.y <= 1.0) {
+                    color += vec4(0.69, 0.07, 0.07, 1.0) * line;
+                }
+
+                return color;
+            }
+        "
     }
     horizontal-view-movement {
-        spring damping-ratio=0.9 stiffness=650 epsilon=0.0001
+        spring damping-ratio=0.95 stiffness=420 epsilon=0.0001
     }
     window-movement {
-        spring damping-ratio=0.9 stiffness=650 epsilon=0.0001
+        spring damping-ratio=0.95 stiffness=420 epsilon=0.0001
     }
     window-resize {
-        spring damping-ratio=0.9 stiffness=650 epsilon=0.0001
+        spring damping-ratio=0.85 stiffness=500 epsilon=0.0001
+        custom-shader r"
+            vec4 resize_color(vec3 coords_curr_geo, vec3 size_curr_geo) {
+                vec3 coords_prev = niri_curr_geo_to_prev_geo * coords_curr_geo;
+                vec3 coords_next = niri_curr_geo_to_next_geo * coords_curr_geo;
+                vec4 prev = texture2D(niri_tex_prev,
+                    (niri_geo_to_tex_prev * coords_prev).st);
+                vec4 next = texture2D(niri_tex_next,
+                    (niri_geo_to_tex_next * coords_next).st);
+                float p = niri_clamped_progress;
+                vec4 color = mix(prev, next, p);
+                float edge = p * 1.25;
+                float line = smoothstep(0.025, 0.0,
+                    abs(coords_curr_geo.y - edge));
+                line *= 1.0 - p;
+                if (0.0 <= coords_curr_geo.x && coords_curr_geo.x <= 1.0
+                        && 0.0 <= coords_curr_geo.y
+                        && coords_curr_geo.y <= 1.0) {
+                    color += vec4(0.69, 0.07, 0.07, 1.0) * line;
+                }
+                return color;
+            }
+        "
     }
     config-notification-open-close {
         spring damping-ratio=0.6 stiffness=1000 epsilon=0.001
+    }
+    exit-confirmation-open-close {
+        spring damping-ratio=0.8 stiffness=350 epsilon=0.01
+    }
+    screenshot-ui-open {
+        duration-ms 320
+        curve "ease-out-expo"
+    }
+    overview-open-close {
+        spring damping-ratio=0.80 stiffness=500 epsilon=0.0001
+    }
+    recent-windows-close {
+        spring damping-ratio=0.95 stiffness=400 epsilon=0.001
     }
 }
 
@@ -307,18 +409,20 @@ binds {
 
     // Suggested binds for running programs: terminal, app launcher, screen locker.
     Mod+T hotkey-overlay-title="Open a Terminal: kitty" { spawn "kitty"; }
-    Mod+D hotkey-overlay-title="Run an Application: fuzzel" { spawn "/home/optimal/NixOs-1/scripts/fuzzel-menu.sh"; }
+    Mod+D hotkey-overlay-title="Run an Application: walker" { spawn "walker"; }
+    Mod+Shift+D hotkey-overlay-title="Run an Application: fuzzel (fallback)" { spawn "/home/optimal/NixOs-1/scripts/fuzzel-menu.sh"; }
     Super+Alt+L hotkey-overlay-title="Lock the Screen: swaylock" { spawn "swaylock"; }
     Super+Alt+C {spawn "geany";}
+    Super+Alt+Q hotkey-overlay-title="Power menu: wlogout" { spawn "wlogout" "-b" "5"; }
 
     // Example volume keys mappings for PipeWire & WirePlumber.
     // The allow-when-locked=true property makes them work even when the session is locked.
     // Using spawn-sh allows to pass multiple arguments together with the command.
     // "-l 1.0" limits the volume to 100%.
-    XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1+ -l 1.0"; }
-    XF86AudioLowerVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1-"; }
-    XF86AudioMute        allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"; }
-    XF86AudioMicMute     allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"; }
+    XF86AudioRaiseVolume allow-when-locked=true { spawn "swayosd-client" "--output-volume" "raise" "--max-volume" "100"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn "swayosd-client" "--output-volume" "lower"; }
+    XF86AudioMute        allow-when-locked=true { spawn "swayosd-client" "--output-volume" "mute-toggle"; }
+    XF86AudioMicMute     allow-when-locked=true { spawn "swayosd-client" "--input-volume" "mute-toggle"; }
 
     // Example media keys mapping using playerctl.
     // This will work with any MPRIS-enabled media player.
@@ -330,8 +434,8 @@ binds {
     // Example brightness key mappings for brightnessctl.
     // You can use regular spawn with multiple arguments too (to avoid going through "sh"),
     // but you need to manually put each argument in separate "" quotes.
-    XF86MonBrightnessUp allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "+10%"; }
-    XF86MonBrightnessDown allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "10%-"; }
+    XF86MonBrightnessUp allow-when-locked=true { spawn "swayosd-client" "--brightness" "raise"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "swayosd-client" "--brightness" "lower"; }
 
     // Open/close the Overview: a zoomed-out view of workspaces and windows.
     // You can also move the mouse into the top-left hot corner,

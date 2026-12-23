@@ -54,7 +54,7 @@ if [ -f /etc/nixos/apk-installer-gui/main.py ]; then
 fi
 
 # Dotfiles whitelist: add a name here when you start using a new program.
-for app in niri kitty fuzzel waybar geany mako swaylock gtk-3.0 gtk-4.0; do
+for app in niri kitty fuzzel waybar geany mako swaylock walker swaync swayosd wlogout zsh gtk-3.0 gtk-4.0; do
   if [ -d "$HOME/.config/$app" ]; then
     mkdir -p "dotfiles/$app"
     rsync -a --delete "$HOME/.config/$app/" "dotfiles/$app/"

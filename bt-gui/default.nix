@@ -13,8 +13,8 @@
 , slurp
 , gtk4-layer-shell
 , wlsunset
-, mako
-, swaylock
+, swaynotificationcenter
+, swaylock-effects
 , niri
 , systemd
 }:
@@ -54,7 +54,7 @@ stdenv.mkDerivation {
   # все внешние команды должны быть в PATH программы
   preFixup = ''
     gappsWrapperArgs+=(
-      --prefix PATH : ${lib.makeBinPath [ bluez brightnessctl networkmanager wireplumber util-linux grim slurp wlsunset mako swaylock niri systemd ]}
+      --prefix PATH : ${lib.makeBinPath [ bluez brightnessctl networkmanager wireplumber util-linux grim slurp wlsunset swaynotificationcenter swaylock-effects niri systemd ]}
       --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath [ gtk4-layer-shell ]}
     )
   '';

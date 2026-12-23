@@ -30,6 +30,7 @@
   };
 
   programs.niri.enable = true;
+  programs.zsh.enable = true;
   programs.steam.enable = true;
 
   services.greetd = {
@@ -89,7 +90,14 @@
     waybar
     swaybg
     mako
-    swaylock
+    swaylock-effects
+    swww
+    swaynotificationcenter
+    walker
+    elephant
+    swayosd
+    wlogout
+    terminaltexteffects
     libnotify
     fastfetch
     lutris
@@ -104,6 +112,9 @@
   environment.shellAliases = {
     sns = "sudo nixos-rebuild switch --flake /etc/nixos#nixos-optimal";
     "nix.cfg" = "sudo nano /etc/nixos/configuration.nix";
+    fx = "tte decrypt --typing-speed 3";
+    fxrain = "tte rain";
+    fxmatrix = "tte matrix";
   };
 
   systemd.user.services.push-configs = {

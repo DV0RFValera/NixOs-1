@@ -6,7 +6,7 @@
 set -uo pipefail
 
 REPO="${NIXOS_REPO:-$HOME/NixOs-1}"
-APPS=(niri kitty fuzzel waybar geany mako swaylock gtk-3.0 gtk-4.0)
+APPS=(niri kitty fuzzel waybar geany mako swaylock walker swaync swayosd wlogout zsh gtk-3.0 gtk-4.0)
 SYSFILES=(configuration.nix flake.nix hardware-configuration.nix flake.lock)
 STATE="${XDG_RUNTIME_DIR:-/tmp}/auto-update-configs.state"
 
@@ -160,6 +160,12 @@ if changed "dotfiles/waybar/"; then
   restart_app "(^|/)\.?waybar(-wrapped)?( |$)" waybar
 fi
 if changed "dotfiles/mako/"; then makoctl reload 2>/dev/null || true; fi
+if changed "dotfiles/swaync/"; then
+  restart_app "(^|/)\.?swaync(-wrapped)?( |$)" swaync
+fi
+if changed "wallpapers/" || changed "scripts/wallpaper.sh"; then
+  launch_detached "$REPO/scripts/wallpaper.sh"
+fi
 if changed "wallpapers/"; then
   restart_app "(^|/)\.?swaybg(-wrapped)?( |$)" \
     swaybg -i "$REPO/wallpapers/wallpaper.jpg" -m fill

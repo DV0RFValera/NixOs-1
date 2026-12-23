@@ -1,0 +1,60 @@
+# animation pack 5: terminal events, dark red
+startgroup
+    animation_start os-window-focus-in | window-focus-in | tab-change
+    animation_stop 450
+    animation_curve ease-out
+    animation_step 16
+    var float MODE 0.0
+    shaders red-terminal
+endgroup
+
+startgroup
+    animation_start user:copy
+    animation_stop 500
+    animation_curve ease-out
+    animation_step 16
+    var float MODE 1.0
+    shaders red-terminal
+endgroup
+
+startgroup
+    animation_start user:paste
+    animation_stop 450
+    animation_curve ease-out
+    animation_step 16
+    var float MODE 2.0
+    shaders red-terminal
+endgroup
+
+startgroup
+    animation_start cursor-trail-move
+    animation_stop 900
+    animation_curve ease-out
+    animation_step 16
+    var float MODE 3.0
+    shaders red-terminal
+endgroup
+
+startgroup
+    animation_start command-finish
+    animation_stop 500
+    animation_curve ease-out
+    animation_step 16
+    var float MODE 4.0
+    shaders red-terminal
+endgroup
+
+startgroup
+    animation_start bell-in-window
+    animation_stop 350
+    animation_curve ease-out
+    animation_step 16
+    var float MODE 5.0
+    shaders red-terminal
+endgroup
+
+startgroup
+    animation_step 16
+    var float MODE 7.0
+    shaders red-terminal
+endgroup
