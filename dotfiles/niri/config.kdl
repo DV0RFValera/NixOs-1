@@ -232,7 +232,7 @@ screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
 // https://niri-wm.github.io/niri/Configuration:-Animations
 animations {
     workspace-switch {
-        spring damping-ratio=0.80 stiffness=500 epsilon=0.0001
+        spring damping-ratio=1.0 stiffness=240 epsilon=0.0001
     }
     window-open {
         duration-ms 450
@@ -305,10 +305,10 @@ animations {
         "
     }
     horizontal-view-movement {
-        spring damping-ratio=0.95 stiffness=420 epsilon=0.0001
+        spring damping-ratio=1.0 stiffness=280 epsilon=0.0001
     }
     window-movement {
-        spring damping-ratio=0.95 stiffness=420 epsilon=0.0001
+        spring damping-ratio=1.0 stiffness=280 epsilon=0.0001
     }
     window-resize {
         spring damping-ratio=0.85 stiffness=500 epsilon=0.0001
@@ -346,7 +346,7 @@ animations {
         curve "ease-out-expo"
     }
     overview-open-close {
-        spring damping-ratio=0.80 stiffness=500 epsilon=0.0001
+        spring damping-ratio=1.0 stiffness=240 epsilon=0.0001
     }
     recent-windows-close {
         spring damping-ratio=0.95 stiffness=400 epsilon=0.001

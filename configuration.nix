@@ -91,7 +91,8 @@
     swaybg
     mako
     swaylock-effects
-    swww
+    awww
+    mpvpaper
     swaynotificationcenter
     walker
     elephant

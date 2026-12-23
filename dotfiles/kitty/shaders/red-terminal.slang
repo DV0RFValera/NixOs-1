@@ -94,16 +94,53 @@ public float4 fragment_main(float4 color, KittyTextures t,
         rgb = lerp(rgb, BRIGHT, glyph * band * fade * 0.45);
     }
     if (MODE > 6.5) {
-        // permanent halo around the cursor, gently pulsing
-        float4 e = d.cursor_trail_history_to[0];
+        // halo by bloom: cursor has unique color #ff0033 (blue > green),
+        // sample around each pixel, glow where cursor pixels are near.
+        // No trail position, so zero lag.
+        float aspect = float(d.viewport_size_pixels.x)
+                     / max(float(d.viewport_size_pixels.y), 1.0);
+        float pulse = 0.75 + 0.25 * sin(d.timestamp * 4.0);
+        float bloom = 0.0;
+        for (int i = 0; i < 96; i++) {
+            float fi = float(i);
+            float ang = fi * 2.39996;
+            float rad = 0.003 + 0.034 * sqrt(fi / 96.0);
+            float2 off = float2(cos(ang) / aspect, sin(ang)) * rad;
+            float3 s = t.backbuffer.Sample(pos + off).rgb;
+            float mask = smoothstep(0.55, 0.95, s.r)
+                       * smoothstep(0.008, 0.028, s.b - s.g);
+            bloom += mask * exp(-rad * rad * 1900.0);
+        }
+        rgb += BRIGHT * bloom * pulse * 0.035;
+        rgb += RED * bloom * pulse * 0.022;
+        // red particles burst from the cursor on each typed char
+        float4 e = float4(
+            min(min(d.cursor_trail_corners_x.x, d.cursor_trail_corners_x.y),
+                min(d.cursor_trail_corners_x.z, d.cursor_trail_corners_x.w)),
+            max(max(d.cursor_trail_corners_x.x, d.cursor_trail_corners_x.y),
+                max(d.cursor_trail_corners_x.z, d.cursor_trail_corners_x.w)),
+            max(max(d.cursor_trail_corners_y.x, d.cursor_trail_corners_y.y),
+                max(d.cursor_trail_corners_y.z, d.cursor_trail_corners_y.w)),
+            min(min(d.cursor_trail_corners_y.x, d.cursor_trail_corners_y.y),
+                min(d.cursor_trail_corners_y.z, d.cursor_trail_corners_y.w)));
         if (e.y > e.x) {
             float2 c = float2((e.x + e.y) * 0.5, (e.z + e.w) * 0.5);
-            float aspect = float(d.viewport_size_pixels.x)
-                         / max(float(d.viewport_size_pixels.y), 1.0);
-            float dist = length((pos - c) * float2(aspect, 1.0));
-            float pulse = 0.75 + 0.25 * sin(d.timestamp * 4.0);
-            rgb += BRIGHT * exp(-dist * dist * 900.0) * pulse * 0.55;
-            rgb += RED * exp(-dist * dist * 220.0) * pulse * 0.35;
+            for (int m = 0; m < 4; m++) {
+                float age = d.cursor_trail_history_age[m / 4][m % 4];
+                if (age < 0.0 || age > 0.55) continue;
+                for (int i = 0; i < 14; i++) {
+                    float h1 = hash21(float2(float(i), float(m) * 17.0));
+                    float h2 = hash21(float2(float(m) * 31.0, float(i)));
+                    float ang = h1 * 6.28318;
+                    float speed = 0.05 + h2 * 0.11;
+                    float2 pp = c + float2(cos(ang) / aspect, sin(ang))
+                              * speed * age;
+                    pp.y -= age * age * 0.05;
+                    float pd = length((pos - pp) * float2(aspect, 1.0));
+                    float life = 1.0 - age / 0.55;
+                    rgb += BRIGHT * exp(-pd * pd * 26000.0) * life * 0.9;
+                }
+            }
         }
     }
     return float4(rgb, color.a);
