@@ -103,12 +103,18 @@
     fastfetch
     lutris
     zip
+    pkgs.sidequest
     unzip
     telegram-desktop
     android-tools
     (callPackage ./bt-gui { })
     (callPackage ./apk-installer-gui { })
   ];
+   
+   nixpkgs.config.permittedInsecurePackages = [
+  "sidequest-1.4.2"
+  ];
+
 
   environment.shellAliases = {
     sns = "sudo nixos-rebuild switch --flake /etc/nixos#nixos-optimal";
