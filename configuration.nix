@@ -106,6 +106,7 @@
     pkgs.sidequest
     unzip
     telegram-desktop
+    yazi
     android-tools
     (callPackage ./bt-gui { })
     (callPackage ./apk-installer-gui { })
