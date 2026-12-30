@@ -115,6 +115,12 @@
    nixpkgs.config.permittedInsecurePackages = [
   "sidequest-1.4.2"
   ];
+  
+  
+	services.logind.settings.Login = {
+  HandleLidSwitch = "ignore";
+  HandleLidSwitchExternalPower = "ignore";
+};
 
 
   environment.shellAliases = {
