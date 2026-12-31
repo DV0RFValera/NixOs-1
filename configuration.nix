@@ -25,7 +25,7 @@
   users.users.optimal = {
     isNormalUser = true;
     description = "Daniel";
-    extraGroups = [ "wheel" "networkmanager" "video" "audio" ];
+    extraGroups = [ "wheel" "networkmanager" "video" "audio" "ydotool" ];
     initialPassword = "nixos";
   };
 
@@ -121,6 +121,9 @@
   HandleLidSwitch = "ignore";
   HandleLidSwitchExternalPower = "ignore";
 };
+
+	programs.ydotool.enable = true;
+	networking.firewall.allowedTCPPorts = [ 8765 ];
 
 
   environment.shellAliases = {
